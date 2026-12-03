@@ -1,0 +1,84 @@
+name: Build OrangeFox Recovery (redwood)
+
+on:
+  workflow_dispatch:
+    inputs:
+      FOX_BRANCH:
+        description: 'OrangeFox Manifest Branch'
+        required: true
+        default: 'fox_12.1'
+        type: choice
+        options:
+          - fox_12.1
+          - fox_14.1
+      REDWOOD_KERNEL_VERSION:
+        description: 'Kernel Version'
+        required: true
+        default: '6.18'
+        type: choice
+        options:
+          - '6.18'
+          - '5.4'
+      BUILD_TYPE:
+        description: 'Build Type'
+        required: true
+        default: 'Unofficial'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Maximize Build Space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 1024
+          swap-size-mb: 10240
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+
+      - name: Check Out Device Tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Prepare Build Environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git aria2 python3 python-is-python3 zip unzip lz4 cpio bison flex bc
+
+      - name: Sync OrangeFox Manifest
+        run: |
+          mkdir -p ~/orangefox && cd ~/orangefox
+          git config --global user.name "Builder"
+          git config --global user.email "builder@example.com"
+          git clone https://gitlab.com/OrangeFox/sync.git --depth=1
+          cd sync
+          ./orangefox_sync.sh --branch ${{ github.event.inputs.FOX_BRANCH }} --path ~/orangefox/src
+
+      - name: Setup Device Tree & Kernel
+        run: |
+          mkdir -p ~/orangefox/src/device/xiaomi
+          cp -r device_tree ~/orangefox/src/device/xiaomi/redwood
+          if [ "${{ github.event.inputs.REDWOOD_KERNEL_VERSION }}" = "6.18" ]; then
+            git clone --depth=1 -b main https://github.com/menzpro8-alt/device_xiaomi_redwood-kernel-6.18.git ~/orangefox/src/device/xiaomi/redwood-kernel-6.18
+          fi
+
+      - name: Build OrangeFox
+        run: |
+          cd ~/orangefox/src
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE=redwood
+          export REDWOOD_KERNEL_VERSION=${{ github.event.inputs.REDWOOD_KERNEL_VERSION }}
+          export FOX_BUILD_TYPE=${{ github.event.inputs.BUILD_TYPE }}
+          source build/envsetup.sh
+          lunch twrp_redwood-eng
+          mka bootimage -j$(nproc --all)
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-redwood-K${{ github.event.inputs.REDWOOD_KERNEL_VERSION }}
+          path: |
+            ~/orangefox/src/out/target/product/redwood/OrangeFox*.zip
+            ~/orangefox/src/out/target/product/redwood/boot.img

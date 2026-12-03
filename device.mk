@@ -16,13 +16,16 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
 
 # Installs gsi keys into ramdisk, to boot a developer GSI with verified boot.
-$(call inherit-product, $(SRC_TARGET_DIR)/product/gsi_keys.mk)
+$(call inherit-product-if-exists, $(SRC_TARGET_DIR)/product/gsi_keys.mk)
 
 # Dynamic partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
+# Kernel version selector: 6.18 (default) or 5.4
+REDWOOD_KERNEL_VERSION ?= 6.18
+
 # SHIPPING API
-PRODUCT_SHIPPING_API_LEVEL := 30
+PRODUCT_SHIPPING_API_LEVEL := 31
 
 # VNDK API
 PRODUCT_TARGET_VNDK_VERSION := 31
@@ -46,10 +49,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES_DEBUG += \
     update_engine_client
 
-# Boot control HAL
+# Boot control HAL (AIDL QTI)
 PRODUCT_PACKAGES += \
-    bootctrl.lahaina.recovery \
-    android.hardware.boot@1.1-impl-qti.recovery
+    android.hardware.boot-service.qti.redwood.recovery
 
 PRODUCT_PACKAGES_DEBUG += \
     bootctl
@@ -84,11 +86,24 @@ PRODUCT_COPY_FILES += \
 TARGET_RECOVERY_DEVICE_MODULES += \
     libion \
     libxml2 \
-    libandroidicu
+    libandroidicu \
+    libhardware
 
 RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libion.so \
-    $(TARGET_OUT_SHARED_LIBRARIES)/libxml2.so
+    $(TARGET_OUT_SHARED_LIBRARIES)/libxml2.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libhardware.so
+
+# Kernel modules (Multi-kernel support: 6.18 and 5.4)
+ifeq ($(REDWOOD_KERNEL_VERSION),6.18)
+KERNEL_PATH := device/xiaomi/redwood-kernel-6.18
+PRODUCT_COPY_FILES += \
+    $(foreach ko,$(wildcard $(KERNEL_PATH)/vendor_ramdisk/*.ko),$(ko):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/$(notdir $(ko))) \
+    $(foreach modfile,modules.alias modules.blocklist modules.dep modules.load modules.options modules.softdep,$(KERNEL_PATH)/vendor_ramdisk/$(modfile):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/$(modfile))
+else ifeq ($(REDWOOD_KERNEL_VERSION),5.4)
+PRODUCT_COPY_FILES += \
+    $(foreach ko,$(wildcard $(LOCAL_PATH)/prebuilt/modules/*.ko),$(ko):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/$(notdir $(ko)))
+endif
 
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.product.device=$(PRODUCT_RELEASE_NAME)

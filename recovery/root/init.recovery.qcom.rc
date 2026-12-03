@@ -1,5 +1,8 @@
 import /init.recovery.qcom_decrypt.rc
 
+on early-init
+    rm /system/etc/vintf/manifest/boot-service.qti.xml
+
 on init
     write /sys/class/backlight/panel0-backlight/brightness 200
     # Create location for fs_mgr to store abbreviated output from filesystem
@@ -16,7 +19,6 @@ on fs
     # Set fscklog permission
     chown root system /dev/fscklogs/log
     chmod 0770 /dev/fscklogs/log
-    start boot-hal-1-1
 
 on post-fs-data
     chown system system /sys/bus/i2c/drivers/aw8697_haptic/2-005a/f0_save
@@ -47,17 +49,28 @@ service vibratorfeature-hal-service /vendor/bin/hw/vendor.xiaomi.hardware.vibrat
     class hal
     user system
     group system input
+    disabled
+    oneshot
     seclabel u:r:recovery:s0
 
 on boot
-    start vibratorfeature-hal-service
     start health-hal-2-1
+    start boot-qti-redwood
 
 on property:twrp.modules.loaded=true
     # Load ADSP firmware for PMIC
     wait /sys/kernel/boot_adsp/boot
     write /sys/kernel/boot_adsp/boot 1
     wait /sys/class/power_supply/battery
+
+on property:init.svc.fastbootd=running
+    umount /firmware
+
+service boot-qti-redwood /system/bin/hw/android.hardware.boot-service.qti.redwood.recovery
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
 
 service set_permissive /system/bin/set_permissive.sh
     user root
