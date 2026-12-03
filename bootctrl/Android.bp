@@ -5,7 +5,21 @@
 
 cc_binary {
     name: "android.hardware.boot-service.qti.redwood.recovery",
-    defaults: ["android.hardware.boot-service.qti.common"],
+    relative_install_path: "hw",
+    defaults: [
+        "libboot_control_defaults",
+        "libboot_control_qti_defaults",
+    ],
     recovery: true,
-    static_libs: ["libgptutils.redwood"],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "android.hardware.boot-V1-ndk",
+        "android.hardware.boot@1.1",
+    ],
+    static_libs: [
+        "libboot_control",
+        "libgptutils.redwood",
+    ],
+    srcs: [":android.hardware.boot-service.qti.common_src"],
 }

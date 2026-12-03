@@ -1,7 +1,7 @@
 import /init.recovery.qcom_decrypt.rc
 
 on early-init
-    rm /system/etc/vintf/manifest/boot-service.qti.xml
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
 
 on init
     write /sys/class/backlight/panel0-backlight/brightness 200
@@ -16,6 +16,7 @@ on fs
     # Mount firmware
     mkdir /firmware
     mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    symlink /firmware /vendor/firmware_mnt
     # Set fscklog permission
     chown root system /dev/fscklogs/log
     chmod 0770 /dev/fscklogs/log

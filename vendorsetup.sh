@@ -89,6 +89,7 @@ if [ "$1" = "$FDEVICE" ] || [ "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export OF_HIDE_NOTCH=1
 	export OF_ALLOW_DISABLE_NAVBAR=0
 	export OF_USE_GREEN_LED=0
+	export FOX_NO_BLANK_DT2W=1
 
 	# Binaries & Tools
 	export FOX_USE_BASH_SHELL=1
