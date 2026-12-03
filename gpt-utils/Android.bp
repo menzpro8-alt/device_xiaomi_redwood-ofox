@@ -28,6 +28,7 @@ cc_library {
         "-Wall",
         "-Werror",
         "-Wno-unused-parameter",
+        "-D_BSG_FRAMEWORK_KERNEL_HEADERS",
     ],
     srcs: [
         "gpt-utils.cpp",
