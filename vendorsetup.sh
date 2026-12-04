@@ -14,16 +14,14 @@ _redwood_clone_deps() {
 	script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 	rom_root="$(cd -- "$script_dir/../../.." && pwd -P)"
 
-	if [ "$REDWOOD_KERNEL_VERSION" = "6.18" ]; then
-		kernel_dir="$rom_root/device/xiaomi/redwood-kernel-6.18"
-		if [ ! -d "$kernel_dir" ]; then
-			echo "[redwood] Cloning device/xiaomi/redwood-kernel-6.18 (main)..."
-			mkdir -p "$(dirname "$kernel_dir")"
-			git clone --depth=1 -b main \
-				"https://github.com/menzpro8-alt/device_xiaomi_redwood-kernel-6.18.git" \
-				"$kernel_dir" || \
-				echo "[redwood] WARNING: Failed to clone device/xiaomi/redwood-kernel-6.18"
-		fi
+	kernel_dir="$rom_root/device/xiaomi/redwood-kernel-6.18"
+	if [ ! -d "$kernel_dir" ]; then
+		echo "[redwood] Cloning device/xiaomi/redwood-kernel-6.18 (main)..."
+		mkdir -p "$(dirname "$kernel_dir")"
+		git clone --depth=1 -b main \
+			"https://github.com/menzpro8-alt/device_xiaomi_redwood-kernel-6.18.git" \
+			"$kernel_dir" || \
+			echo "[redwood] WARNING: Failed to clone device/xiaomi/redwood-kernel-6.18"
 	fi
 
 	local bootctrl_dir="$rom_root/hardware/qcom-caf/bootctrl"
@@ -63,7 +61,7 @@ if [ "$1" = "$FDEVICE" ] || [ "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 
 	# Variant tag & maintainer
 	export OF_MAINTAINER="Hamid"
-	export FOX_VARIANT="K${REDWOOD_KERNEL_VERSION}"
+	export FOX_VARIANT="Unified"
 
 	# Virtual A/B & Dynamic Partitions (Android 14-17)
 	export FOX_AB_DEVICE=1

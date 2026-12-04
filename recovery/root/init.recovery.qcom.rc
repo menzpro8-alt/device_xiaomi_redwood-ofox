@@ -9,13 +9,14 @@ on init
     # checker programs.
     mkdir /dev/fscklogs 0770 root system
     start set_permissive
+    start load_redwood_modules
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
     # Mount firmware
     mkdir /firmware
-    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro shortname=lower
     symlink /firmware /vendor/firmware_mnt
     # Set fscklog permission
     chown root system /dev/fscklogs/log
@@ -63,6 +64,7 @@ on property:twrp.modules.loaded=true
     wait /sys/kernel/boot_adsp/boot
     write /sys/kernel/boot_adsp/boot 1
     wait /sys/class/power_supply/battery
+    restart health-hal-2-1
 
 on property:init.svc.fastbootd=running
     umount /firmware
@@ -71,6 +73,13 @@ service boot-qti-redwood /system/bin/hw/android.hardware.boot-service.qti.redwoo
     user root
     group root
     disabled
+    seclabel u:r:recovery:s0
+
+service load_redwood_modules /system/bin/load_redwood_modules.sh
+    user root
+    group root
+    disabled
+    oneshot
     seclabel u:r:recovery:s0
 
 service set_permissive /system/bin/set_permissive.sh

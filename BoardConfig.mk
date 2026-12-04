@@ -120,12 +120,9 @@ BOARD_KERNEL_CMDLINE += binder.impl=rust
 BOARD_KERNEL_CMDLINE += iommu.strict=1
 BOARD_KERNEL_CMDLINE += deferred_probe_timeout=30 fw_devlink.sync_state=timeout
 BOARD_KERNEL_CMDLINE += redwood.nlmsg_legacy
-
-TW_LOAD_VENDOR_MODULES := "$(strip $(shell cat $(KERNEL_PATH)/vendor_ramdisk/modules.load))"
 else ifeq ($(REDWOOD_KERNEL_VERSION),5.4)
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/$(BOARD_KERNEL_IMAGE_NAME)
 TARGET_BOARD_KERNEL_HEADERS := $(DEVICE_PATH)/kernel-headers
-TW_LOAD_VENDOR_MODULES := $(shell echo \"$(shell ls $(DEVICE_PATH)/prebuilt/modules)\")
 else
 $(error Unsupported REDWOOD_KERNEL_VERSION=$(REDWOOD_KERNEL_VERSION). Supported values: 6.18, 5.4)
 endif

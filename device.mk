@@ -94,16 +94,16 @@ RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libxml2.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/libhardware.so
 
-# Kernel modules (Multi-kernel support: 6.18 and 5.4)
-ifeq ($(REDWOOD_KERNEL_VERSION),6.18)
-KERNEL_PATH := device/xiaomi/redwood-kernel-6.18
+# Kernel modules (Unified ramdisk: both 6.18 and 5.4, loaded by uname -r)
+KERNEL_6_18_PATH := device/xiaomi/redwood-kernel-6.18
+ifneq ($(wildcard $(KERNEL_6_18_PATH)/vendor_ramdisk/*.ko),)
 PRODUCT_COPY_FILES += \
-    $(foreach ko,$(wildcard $(KERNEL_PATH)/vendor_ramdisk/*.ko),$(ko):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/$(notdir $(ko))) \
-    $(foreach modfile,modules.alias modules.blocklist modules.dep modules.load modules.options modules.softdep,$(KERNEL_PATH)/vendor_ramdisk/$(modfile):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/$(modfile))
-else ifeq ($(REDWOOD_KERNEL_VERSION),5.4)
-PRODUCT_COPY_FILES += \
-    $(foreach ko,$(wildcard $(LOCAL_PATH)/prebuilt/modules/*.ko),$(ko):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/$(notdir $(ko)))
+    $(foreach ko,$(wildcard $(KERNEL_6_18_PATH)/vendor_ramdisk/*.ko),$(ko):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/6.18/$(notdir $(ko))) \
+    $(foreach modfile,modules.alias modules.blocklist modules.dep modules.load modules.options modules.softdep,$(KERNEL_6_18_PATH)/vendor_ramdisk/$(modfile):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/6.18/$(modfile))
 endif
+
+PRODUCT_COPY_FILES += \
+    $(foreach ko,$(wildcard $(LOCAL_PATH)/prebuilt/modules/*.ko),$(ko):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/5.4/$(notdir $(ko)))
 
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.product.device=$(PRODUCT_RELEASE_NAME)
