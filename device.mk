@@ -56,11 +56,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES_DEBUG += \
     bootctl
 
-#  Health
-PRODUCT_PACKAGES += \
-    android.hardware.health@2.1-impl.recovery \
-    android.hardware.health@2.1-service
-
 # Fastbootd
 TW_INCLUDE_FASTBOOTD := true
 
@@ -95,10 +90,76 @@ RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libhardware.so
 
 # Kernel modules (Unified ramdisk: both 6.18 and 5.4, loaded by uname -r)
+# Exclude non-recovery 6.18 modules (Wi-Fi, IPA/RMNET, Camera, GPU, Video,
+# Audio codecs, Bluetooth, TIPC, ZRAM, WALT/DCVS) to save ~50 MB in ramdisk
+# and prevent boot.img repack oversize on recovery_as_boot (e.g. A16 5.4 kernel).
+REDWOOD_6_18_EXCLUDED_MODULES := \
+    bluetooth.ko \
+    bolero_cdc_dlkm.ko \
+    bt_fm_slim.ko \
+    btbcm.ko \
+    btpower.ko \
+    btqca.ko \
+    bwmon.ko \
+    camcc-sc7280.ko \
+    camera.ko \
+    cfg80211.ko \
+    cnss_nl.ko \
+    cnss_prealloc.ko \
+    cnss_utils.ko \
+    gpucc-sc7280.ko \
+    gsim.ko \
+    hci_uart.ko \
+    hdmi_dlkm.ko \
+    icnss2.ko \
+    ipam.ko \
+    ipanetm.ko \
+    machine_dlkm.ko \
+    mbhc_dlkm.ko \
+    memlat.ko \
+    msm-vidc.ko \
+    msm_kgsl.ko \
+    msm_performance.ko \
+    native_dlkm.ko \
+    pinctrl_lpi_dlkm.ko \
+    pinctrl_wcd_dlkm.ko \
+    platform_dlkm.ko \
+    q6_dlkm.ko \
+    qcom-dcvs.ko \
+    rmnet_core.ko \
+    rmnet_ctl.ko \
+    rmnet_mem.ko \
+    rx_macro_dlkm.ko \
+    sched-walt.ko \
+    stub_dlkm.ko \
+    swr_ctrl_dlkm.ko \
+    swr_dlkm.ko \
+    swr_dmic_legacy_dlkm.ko \
+    swr_haptics_dlkm.ko \
+    tipc.ko \
+    tipc_diag.ko \
+    tx_macro_dlkm.ko \
+    usb_f_ccid.ko \
+    usb_f_cdev.ko \
+    usb_f_gsi.ko \
+    usb_f_qdss.ko \
+    va_macro_dlkm.ko \
+    videocc-sc7280.ko \
+    wcd937x_dlkm.ko \
+    wcd937x_slave_dlkm.ko \
+    wcd938x_dlkm.ko \
+    wcd938x_slave_dlkm.ko \
+    wcd9xxx_dlkm.ko \
+    wlan.ko \
+    wsa883x_dlkm.ko \
+    wsa_macro_dlkm.ko \
+    zram.ko
+
 KERNEL_6_18_PATH := device/xiaomi/redwood-kernel-6.18
-ifneq ($(wildcard $(KERNEL_6_18_PATH)/vendor_ramdisk/*.ko),)
+REDWOOD_6_18_MODULES := $(filter-out $(addprefix $(KERNEL_6_18_PATH)/vendor_ramdisk/,$(REDWOOD_6_18_EXCLUDED_MODULES)),$(wildcard $(KERNEL_6_18_PATH)/vendor_ramdisk/*.ko))
+ifneq ($(REDWOOD_6_18_MODULES),)
 PRODUCT_COPY_FILES += \
-    $(foreach ko,$(wildcard $(KERNEL_6_18_PATH)/vendor_ramdisk/*.ko),$(ko):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/6.18/$(notdir $(ko))) \
+    $(foreach ko,$(REDWOOD_6_18_MODULES),$(ko):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/6.18/$(notdir $(ko))) \
     $(foreach modfile,modules.alias modules.blocklist modules.dep modules.load modules.options modules.softdep,$(KERNEL_6_18_PATH)/vendor_ramdisk/$(modfile):$(TARGET_COPY_OUT_RECOVERY)/root/vendor/lib/modules/6.18/$(modfile))
 endif
 
