@@ -21,8 +21,8 @@ $(call inherit-product-if-exists, $(SRC_TARGET_DIR)/product/gsi_keys.mk)
 # Dynamic partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# Kernel version selector: 6.18 (default) or 5.4
-REDWOOD_KERNEL_VERSION ?= 6.18
+# Kernel version selector: 6.18 or 5.4 (default)
+REDWOOD_KERNEL_VERSION ?= 5.4
 
 # SHIPPING API
 PRODUCT_SHIPPING_API_LEVEL := 31
@@ -90,9 +90,7 @@ RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libhardware.so
 
 # Kernel modules (Unified ramdisk: both 6.18 and 5.4, loaded by uname -r)
-# Exclude non-recovery 6.18 modules (Wi-Fi, IPA/RMNET, Camera, GPU, Video,
-# Audio codecs, Bluetooth, TIPC, ZRAM, WALT/DCVS) to save ~50 MB in ramdisk
-# and prevent boot.img repack oversize on recovery_as_boot (e.g. A16 5.4 kernel).
+# Exclude non-recovery 6.18 modules to reduce ramdisk size and avoid oversized boot images.
 REDWOOD_6_18_EXCLUDED_MODULES := \
     bluetooth.ko \
     bolero_cdc_dlkm.ko \
